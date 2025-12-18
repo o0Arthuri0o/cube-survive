@@ -1,4 +1,4 @@
-import { Box, OrbitControls, Torus, useKeyboardControls } from "@react-three/drei";
+import { Box, OrbitControls, Sphere, Torus, useKeyboardControls } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { RigidBody, quat } from "@react-three/rapier";
 import { useRef, useState } from "react";
@@ -35,17 +35,17 @@ export const Experience = ({ onTurnChange, onGameEnd, onGameReset }) => {
       return;
     }
     if (rightPressed) {
-      cube.current.applyImpulse({ x: 0.3, y: 0, z: 0 });
+      cube.current.applyImpulse({ x: 0.2, y: 0, z: 0 });
     }
     if (leftPressed) {
-      cube.current.applyImpulse({ x: -0.3, y: 0, z: 0 });
+      cube.current.applyImpulse({ x: -0.2, y: 0, z: 0 });
     }
 
     if (forwardPressed) {
-      cube.current.applyImpulse({ x: 0, y: 0, z: -0.3 });
+      cube.current.applyImpulse({ x: 0, y: 0, z: -0.2 });
     }
     if (backPressed) {
-      cube.current.applyImpulse({ x: 0, y: 0, z: 0.3 });
+      cube.current.applyImpulse({ x: 0, y: 0, z: 0.2 });
     }
   };
 
@@ -127,6 +127,7 @@ export const Experience = ({ onTurnChange, onGameEnd, onGameReset }) => {
       <RigidBody
         position={[-2.5, 1, 0]}
         ref={cube}
+        canSleep={false}
         onCollisionEnter={({ other }) => {
           if (other.rigidBodyObject.name === "floor") {
             isOnFloor.current = true;
@@ -148,24 +149,29 @@ export const Experience = ({ onTurnChange, onGameEnd, onGameReset }) => {
       </RigidBody>
 
       <RigidBody>
-        <Box position={[3, 3, 3]}>
+        <Box position={[3, 3, -3]}>
           <meshBasicMaterial color="brown" />
         </Box>
       </RigidBody>
       <RigidBody>
-        <Box position={[3, 5, 3]}>
+        <Box position={[3, 5, -3]}>
           <meshBasicMaterial color="orange" />
         </Box>
       </RigidBody>
       <RigidBody>
-        <Box position={[3, 4, 3]}>
+        <Box position={[3, 4, -3]}>
           <meshBasicMaterial color="red" />
         </Box>
       </RigidBody>
       <RigidBody colliders="trimesh">
-        <Torus position={[2, 2, 2]}>
+        <Torus position={[4, 2, 3]}>
           <meshBasicMaterial color="white" />
         </Torus>
+      </RigidBody>
+      <RigidBody colliders="ball">
+        <Sphere position={[-1, 1, -1]}>
+          <meshBasicMaterial color="white" />
+        </Sphere>
       </RigidBody>
 
       <RigidBody type="kinematicPosition" position={[0, 0.75, 0]} ref={kicker}>
