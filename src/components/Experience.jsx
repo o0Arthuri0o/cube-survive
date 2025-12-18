@@ -11,6 +11,7 @@ export const Experience = () => {
   const cube = useRef();
   const [start, setStart] = useState(false);
   const kicker = useRef();
+  const isOnFloor = useRef(true);
   const jump = () => {
     if (isOnFloor.current) {
       cube.current.applyImpulse({ x: 0, y: 5, z: 0 });
@@ -31,17 +32,17 @@ export const Experience = () => {
       return;
     }
     if (rightPressed) {
-      cube.current.applyImpulse({ x: 0.1, y: 0, z: 0 });
+      cube.current.applyImpulse({ x: 0.3, y: 0, z: 0 });
     }
     if (leftPressed) {
-      cube.current.applyImpulse({ x: -0.1, y: 0, z: 0 });
+      cube.current.applyImpulse({ x: -0.3, y: 0, z: 0 });
     }
 
     if (forwardPressed) {
-      cube.current.applyImpulse({ x: 0, y: 0, z: -0.1 });
+      cube.current.applyImpulse({ x: 0, y: 0, z: -0.3 });
     }
     if (backPressed) {
-      cube.current.applyImpulse({ x: 0, y: 0, z: 0.1 });
+      cube.current.applyImpulse({ x: 0, y: 0, z: 0.3 });
     }
   };
 
@@ -67,7 +68,6 @@ export const Experience = () => {
     speed.current += delta/5;
   });
 
-  const isOnFloor = useRef(true);
 
   return (
     <>
