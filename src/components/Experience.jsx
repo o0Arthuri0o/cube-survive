@@ -1,4 +1,4 @@
-import { Box, OrbitControls, useKeyboardControls } from "@react-three/drei";
+import { Box, OrbitControls, Torus, useKeyboardControls } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { RigidBody, quat } from "@react-three/rapier";
 import { useRef, useState } from "react";
@@ -6,12 +6,15 @@ import { Controls } from "../App";
 
 import * as THREE from "three";
 
-export const Experience = () => {
+export const Experience = ({ onTurnChange, onGameEnd, onGameReset }) => {
   const [hover, setHover] = useState(false);
   const cube = useRef();
   const [start, setStart] = useState(false);
   const kicker = useRef();
   const isOnFloor = useRef(true);
+  const speed = useRef(2);
+  const totalAngle = useRef(0);
+
   const jump = () => {
     if (isOnFloor.current) {
       cube.current.applyImpulse({ x: 0, y: 5, z: 0 });
@@ -46,7 +49,35 @@ export const Experience = () => {
     }
   };
 
-  const speed = useRef(2);
+  const resetGame = () => {
+    if (!cube.current || !kicker.current) return;
+
+    const finishedTurns = Math.floor(totalAngle.current / (Math.PI * 2));
+    if (onGameEnd) {
+      onGameEnd(finishedTurns);
+    }
+    if (onTurnChange) {
+      onTurnChange(0);
+    }
+    if (onGameReset) {
+      onGameReset();
+    }
+
+    // Сбрасываем положение и скорость кубика
+    cube.current.setTranslation({ x: -2.5, y: 1, z: 0 });
+    cube.current.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    cube.current.setAngvel({ x: 0, y: 0, z: 0 }, true);
+
+    // Сбрасываем вращение "кикера" и скорость
+    kicker.current.setNextKinematicRotation(new THREE.Quaternion());
+    speed.current = 2;
+    totalAngle.current = 0;
+
+    // Сбрасываем состояние игры
+    isOnFloor.current = true;
+    setStart(false);
+    setHover(false);
+  };
 
   useFrame((_state, delta) => {
     if (jumpPressed) {
@@ -54,13 +85,31 @@ export const Experience = () => {
     }
     handleMovement();
 
+    // Если кубик упал ниже платформы — перезапускаем игру
+    if (cube.current) {
+      const { y } = cube.current.translation();
+      if (y < -1) {
+        resetGame();
+        return;
+      }
+    }
+
     if (!start) {
       return;
     }
     const curRotation = quat(kicker.current.rotation());
+    const increment = delta * speed.current;
+
+    // Считаем накопленный угол и обороты
+    totalAngle.current += increment;
+    if (onTurnChange) {
+      const turns = Math.floor(totalAngle.current / (Math.PI * 2));
+      onTurnChange(turns);
+    }
+
     const incrementRotation = new THREE.Quaternion().setFromAxisAngle(
       new THREE.Vector3(0, 1, 0),
-      delta * speed.current
+      increment
     );
     curRotation.multiply(incrementRotation);
     kicker.current.setNextKinematicRotation(curRotation);
@@ -96,6 +145,27 @@ export const Experience = () => {
         >
           <meshBasicMaterial color={hover ? "hotpink" : "royalblue"} />
         </Box>
+      </RigidBody>
+
+      <RigidBody>
+        <Box position={[3, 3, 3]}>
+          <meshBasicMaterial color="brown" />
+        </Box>
+      </RigidBody>
+      <RigidBody>
+        <Box position={[3, 5, 3]}>
+          <meshBasicMaterial color="orange" />
+        </Box>
+      </RigidBody>
+      <RigidBody>
+        <Box position={[3, 4, 3]}>
+          <meshBasicMaterial color="red" />
+        </Box>
+      </RigidBody>
+      <RigidBody colliders="trimesh">
+        <Torus position={[2, 2, 2]}>
+          <meshBasicMaterial color="white" />
+        </Torus>
       </RigidBody>
 
       <RigidBody type="kinematicPosition" position={[0, 0.75, 0]} ref={kicker}>
